@@ -354,7 +354,9 @@ def test_fetch_and_save_filings_given_accession_numbers_to_skip(
     assert mock_save_document.call_count == 1
 
 
-def test_fetch_and_save_filings_given_exception(user_agent, form_10k, apple_cik):
+def test_fetch_and_save_filings_given_exception(
+    user_agent, form_10k, apple_cik, capsys
+):
     limit = 2
     download_metadata = DownloadMetadata(
         download_folder=Path("."),
@@ -389,6 +391,9 @@ def test_fetch_and_save_filings_given_exception(user_agent, form_10k, apple_cik)
         fetch_and_save_filings(download_metadata, user_agent)
 
     assert mock_save_document.call_count == 0
+    output = capsys.readouterr().out
+    assert "accession number acc_num_0: Error" in output
+    assert "{}" not in output
 
 
 def test_get_ticker_to_cik_mapping(user_agent, sample_cik_ticker_payload):
