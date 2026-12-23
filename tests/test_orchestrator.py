@@ -196,14 +196,18 @@ def test_fetch_and_save_filings_given_download_details(user_agent, form_10k, app
         for i in range(limit)
     ]
 
-    with patch(
-        "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
-        new=lambda x, y: to_download_list,
-    ), patch(
-        "sec_edgar_downloader._orchestrator.download_filing", autospec=True
-    ) as mock_download_filing, patch(
-        "sec_edgar_downloader._orchestrator.save_document", autospec=True
-    ) as mock_save_document:
+    with (
+        patch(
+            "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
+            new=lambda x, y: to_download_list,
+        ),
+        patch(
+            "sec_edgar_downloader._orchestrator.download_filing", autospec=True
+        ) as mock_download_filing,
+        patch(
+            "sec_edgar_downloader._orchestrator.save_document", autospec=True
+        ) as mock_save_document,
+    ):
         num_downloaded = fetch_and_save_filings(download_metadata, user_agent)
 
     assert num_downloaded == 2
@@ -259,14 +263,18 @@ def test_fetch_and_save_filings_skip_download_details(user_agent, form_10k, appl
         for i in range(limit)
     ]
 
-    with patch(
-        "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
-        new=lambda x, y: to_download_list,
-    ), patch(
-        "sec_edgar_downloader._orchestrator.download_filing", autospec=True
-    ) as mock_download_filing, patch(
-        "sec_edgar_downloader._orchestrator.save_document", autospec=True
-    ) as mock_save_document:
+    with (
+        patch(
+            "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
+            new=lambda x, y: to_download_list,
+        ),
+        patch(
+            "sec_edgar_downloader._orchestrator.download_filing", autospec=True
+        ) as mock_download_filing,
+        patch(
+            "sec_edgar_downloader._orchestrator.save_document", autospec=True
+        ) as mock_save_document,
+    ):
         num_downloaded = fetch_and_save_filings(download_metadata, user_agent)
 
     assert num_downloaded == 2
@@ -299,14 +307,19 @@ def test_fetch_and_save_filings_given_paths_that_already_exist(
         for i in range(limit)
     ]
 
-    with patch.object(Path, "exists", return_value=True), patch(
-        "sec_edgar_downloader._orchestrator.download_filing", autospec=True
-    ) as mock_download_filing, patch(
-        "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
-        new=lambda x, y: to_download_list,
-    ), patch(
-        "sec_edgar_downloader._orchestrator.save_document", autospec=True
-    ) as mock_save_document:
+    with (
+        patch.object(Path, "exists", return_value=True),
+        patch(
+            "sec_edgar_downloader._orchestrator.download_filing", autospec=True
+        ) as mock_download_filing,
+        patch(
+            "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
+            new=lambda x, y: to_download_list,
+        ),
+        patch(
+            "sec_edgar_downloader._orchestrator.save_document", autospec=True
+        ) as mock_save_document,
+    ):
         fetch_and_save_filings(download_metadata, user_agent)
 
     assert mock_download_filing.call_count == 0
@@ -339,14 +352,18 @@ def test_fetch_and_save_filings_given_accession_numbers_to_skip(
         for i in range(limit)
     ]
 
-    with patch(
-        "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
-        new=lambda x, y: to_download_list,
-    ), patch(
-        "sec_edgar_downloader._orchestrator.download_filing", autospec=True
-    ) as mock_download_filing, patch(
-        "sec_edgar_downloader._orchestrator.save_document", autospec=True
-    ) as mock_save_document:
+    with (
+        patch(
+            "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
+            new=lambda x, y: to_download_list,
+        ),
+        patch(
+            "sec_edgar_downloader._orchestrator.download_filing", autospec=True
+        ) as mock_download_filing,
+        patch(
+            "sec_edgar_downloader._orchestrator.save_document", autospec=True
+        ) as mock_save_document,
+    ):
         num_downloaded = fetch_and_save_filings(download_metadata, user_agent)
 
     assert num_downloaded == 1
@@ -354,7 +371,9 @@ def test_fetch_and_save_filings_given_accession_numbers_to_skip(
     assert mock_save_document.call_count == 1
 
 
-def test_fetch_and_save_filings_given_exception(user_agent, form_10k, apple_cik):
+def test_fetch_and_save_filings_given_exception(
+    user_agent, form_10k, apple_cik, capsys
+):
     limit = 2
     download_metadata = DownloadMetadata(
         download_folder=Path("."),
@@ -377,18 +396,25 @@ def test_fetch_and_save_filings_given_exception(user_agent, form_10k, apple_cik)
         for i in range(limit)
     ]
 
-    with patch(
-        "sec_edgar_downloader._orchestrator.download_filing", autospec=True
-    ) as mock_download_filing, patch(
-        "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
-        new=lambda x, y: to_download_list,
-    ), patch(
-        "sec_edgar_downloader._orchestrator.save_document", autospec=True
-    ) as mock_save_document:
+    with (
+        patch(
+            "sec_edgar_downloader._orchestrator.download_filing", autospec=True
+        ) as mock_download_filing,
+        patch(
+            "sec_edgar_downloader._orchestrator.aggregate_filings_to_download",
+            new=lambda x, y: to_download_list,
+        ),
+        patch(
+            "sec_edgar_downloader._orchestrator.save_document", autospec=True
+        ) as mock_save_document,
+    ):
         mock_download_filing.side_effect = RequestException("Error")
         fetch_and_save_filings(download_metadata, user_agent)
 
     assert mock_save_document.call_count == 0
+    output = capsys.readouterr().out
+    assert "accession number acc_num_0: Error" in output
+    assert "{}" not in output
 
 
 def test_get_ticker_to_cik_mapping(user_agent, sample_cik_ticker_payload):

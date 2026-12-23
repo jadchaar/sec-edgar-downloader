@@ -158,9 +158,8 @@ def fetch_and_save_filings(download_metadata: DownloadMetadata, user_agent: str)
                     save_document(primary_doc, save_location)
         except Exception as e:
             print(
-                "Error occurred while downloading filing for accession number {}: {}",
-                td.accession_number,
-                e,
+                f"Error occurred while downloading filing for accession number "
+                f"{td.accession_number}: {e}"
             )
             continue
 
